@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Event Management System</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: linear-gradient(to right, #74ebd5, #ACB6E5);
+            text-align: center;
+        }
+
+        .hidden { display: none; }
+
+        .box { margin-top: 80px; }
+
+        input, select {
+            padding: 10px;
+            width: 220px;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .event {
+            margin: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            width: 250px;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .navbar {
+            background: black;
+            color: white;
+            padding: 15px;
+        }
+
+        table {
+            margin: auto;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            padding: 10px;
+            border: 1px solid black;
+        }
+
+        #ticket {
+            border:2px dashed black;
+            padding:15px;
+            margin-top:20px;
+            display:none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar hidden" id="navbar">
+    Event Management System
+    <button onclick="logout()" style="float:right;">Logout</button>
+    <button onclick="toggleDark()">Dark Mode</button>
+</div>
+
+<!-- REGISTER -->
+<div id="registerPage" class="box">
+    <h2>Register</h2>
+    <input type="text" id="regUser" placeholder="Username"><br><br>
+    <input type="password" id="regPass" placeholder="Password"><br><br>
+    <button onclick="register()">Register</button><br>
+    <button onclick="showLogin()">Go to Login</button>
+</div>
+
+<!-- LOGIN -->
+<div id="loginPage" class="box hidden">
+    <h2>Login</h2>
+    <input type="text" id="loginUser" placeholder="Username"><br><br>
+    <input type="password" id="loginPass" placeholder="Password"><br><br>
+    <button onclick="login()">Login</button><br>
+    <button onclick="showRegister()">Go to Register</button>
+</div>
+
+<!-- EVENTS -->
+<div id="eventsPage" class="hidden">
+    <h1>Select Event</h1>
+
+    <input type="text" id="search" placeholder="Search Event..." onkeyup="searchEvent()">
+
+    <div class="event" onclick="showEvent('music')"><h3>Music 🎵</h3></div>
+    <div class="event" onclick="showEvent('dance')"><h3>Dance 💃</h3></div>
+    <div class="event" onclick="showEvent('tech')"><h3>Tech 💻</h3></div>
+    <div class="event" onclick="showEvent('food')"><h3>Food 🍔</h3></div>
+    <div class="event" onclick="showEvent('sports')"><h3>Sports ⚽</h3></div>
+</div>
+
+<!-- EVENT DETAIL -->
+<div id="eventDetail" class="hidden">
+
+    <h1 id="eventTitle"></h1>
+    <p id="eventInfo"></p>
+
+    <h3>Event Countdown ⏳</h3>
+    <p id="timer"></p>
+
+    <h3>Event Schedule</h3>
+    <table>
+        <tr><th>Time</th><th>Activity</th></tr>
+        <tr><td>10 AM</td><td>Opening</td></tr>
+        <tr><td>12 PM</td><td>Main Event</td></tr>
+        <tr><td>3 PM</td><td>Closing</td></tr>
+    </table>
+
+    <br>
+
+    <!-- REGISTER FORM -->
+    <h3>Register for Event</h3>
+    <input type="text" id="name" placeholder="Your Name"><br><br>
+    <input type="email" id="email" placeholder="Your Email"><br><br>
+    <input type="text" id="mobile" placeholder="Mobile Number"><br><br>
+
+    <button onclick="registerEvent()">Submit</button>
+
+    <p id="msg"></p>
+
+    <!-- TICKET -->
+    <div id="ticket">
+        <h3>🎟️ Event Ticket</h3>
+        <p id="tName"></p>
+        <p id="tEvent"></p>
+    </div>
+
+    <br>
+
+    <!-- NEW ROUNDS BUTTON -->
+    <button onclick="showRounds()">View Event Rounds 🔥</button>
+
+    <!-- ROUNDS SECTION -->
+    <div id="roundSection" class="hidden">
+
+        <h2>Event Rounds</h2>
+
+        <table>
+            <tr><th>Round</th><th>Details</th></tr>
+            <tr><td>Round 1</td><td id="r1"></td></tr>
+            <tr><td>Round 2</td><td id="r2"></td></tr>
+            <tr><td>Final</td><td id="r3"></td></tr>
+        </table>
+
+        <br>
+
+        <h3>🏆 Winner</h3>
+        <p id="winner"></p>
+
+        <button onclick="backToEvent()">Back</button>
+    </div>
+
+    <br>
+
+    <button onclick="downloadPass()">Download Pass 🎫</button><br><br>
+
+    Rate Event:
+    <select id="rating">
+        <option>1</option><option>2</option><option>3</option>
+        <option>4</option><option>5</option>
+    </select>
+    <button onclick="submitRating()">Submit Rating</button>
+
+    <p id="ratingMsg"></p>
+
+    <br><br>
+
+    <button onclick="goBack()">Back</button>
+
+</div>
+
+<script>
+
+// REGISTER
+function register() {
+    localStorage.setItem("user", regUser.value);
+    localStorage.setItem("pass", regPass.value);
+    alert("Registered!");
+    showLogin();
+}
+
+// LOGIN
+function login() {
+    if(loginUser.value === localStorage.getItem("user") &&
+       loginPass.value === localStorage.getItem("pass")) {
+
+        loginPage.classList.add("hidden");
+        eventsPage.classList.remove("hidden");
+        navbar.classList.remove("hidden");
+    } else {
+        alert("Wrong Login!");
+    }
+}
+
+// SWITCH
+function showLogin() {
+    registerPage.classList.add("hidden");
+    loginPage.classList.remove("hidden");
+}
+function showRegister() {
+    loginPage.classList.add("hidden");
+    registerPage.classList.remove("hidden");
+}
+
+// EVENTS
+let selectedEvent = "";
+
+function showEvent(e) {
+    selectedEvent = e;
+    eventsPage.classList.add("hidden");
+    eventDetail.classList.remove("hidden");
+
+    let data = {
+        music: "Music Event with DJ & Singing",
+        dance: "Dance Competition & Freestyle",
+        tech: "Coding & Robotics Fest",
+        food: "Food Stalls & Cooking Contest",
+        sports: "Cricket & Football Matches"
+    };
+
+    eventTitle.innerText = e.toUpperCase() + " EVENT";
+    eventInfo.innerText = data[e];
+}
+
+// REGISTER EVENT
+function registerEvent() {
+    let n = name.value;
+    let e = email.value;
+    let m = mobile.value;
+
+    if(n=="" || e=="" || m=="") {
+        alert("Fill all fields!");
+        return;
+    }
+
+    msg.innerText = "✅ " + n + " registered in " + selectedEvent;
+
+    ticket.style.display = "block";
+    tName.innerText = "Name: " + n;
+    tEvent.innerText = "Event: " + selectedEvent;
+
+    alert("🎉 Registration Successful!");
+}
+
+// ROUNDS LOGIC
+function showRounds() {
+    roundSection.classList.remove("hidden");
+
+    let roundsData = {
+        music: { r1:"Audition", r2:"Performance", r3:"Final Battle", win:"Arjun 🎤" },
+        dance: { r1:"Solo", r2:"Group", r3:"Final", win:"Riya 💃" },
+        tech: { r1:"Coding", r2:"Project", r3:"Presentation", win:"Rahul 💻" },
+        food: { r1:"Cooking", r2:"Taste", r3:"Final Dish", win:"Chef Aman 🍔" },
+        sports: { r1:"Qualifier", r2:"Semi Final", r3:"Final Match", win:"Team Alpha ⚽" }
+    };
+
+    let d = roundsData[selectedEvent];
+
+    r1.innerText = d.r1;
+    r2.innerText = d.r2;
+    r3.innerText = d.r3;
+    winner.innerText = d.win;
+}
+
+function backToEvent() {
+    roundSection.classList.add("hidden");
+}
+
+// DOWNLOAD
+function downloadPass() {
+    alert("🎫 Pass Downloaded!");
+}
+
+// RATING
+function submitRating() {
+    ratingMsg.innerText = "⭐ Rating: " + rating.value;
+}
+
+// SEARCH
+function searchEvent() {
+    let input = search.value.toLowerCase();
+    let events = document.getElementsByClassName("event");
+
+    for(let i=0;i<events.length;i++){
+        let text = events[i].innerText.toLowerCase();
+        events[i].style.display = text.includes(input) ? "inline-block" : "none";
+    }
+}
+
+// DARK MODE
+function toggleDark() {
+    document.body.style.background = "black";
+    document.body.style.color = "white";
+}
+
+// COUNTDOWN
+setInterval(() => {
+    let eventDate = new Date("April 10, 2026 10:00:00").getTime();
+    let now = new Date().getTime();
+    let diff = eventDate - now;
+
+    let d = Math.floor(diff/(1000*60*60*24));
+    let h = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+
+    timer.innerText = d + " days " + h + " hours left";
+},1000);
+
+// BACK
+function goBack() {
+    eventDetail.classList.add("hidden");
+    eventsPage.classList.remove("hidden");
+}
+
+// LOGOUT
+function logout() {
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>
